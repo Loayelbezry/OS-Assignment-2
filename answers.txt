@@ -1,0 +1,68 @@
+Assignment 2 - Answers
+Name: Loay Elbezry
+ID: 24100430
+Course: Operating Systems (CSE233) - Lab 5
+
+---------------------------------------------
+Code explanation
+---------------------------------------------
+
+process_creation.c
+This program shows how to create a new process with fork(). When fork() is
+called, the program is copied into a second process, so now there is a parent
+and a child running the same code. fork() gives back a different value to each
+one: 0 to the child, the child's PID to the parent, and a negative number if it
+failed. The if statements check this value, so the child prints "This is the
+child process" and the parent prints "This is the parent process", each with its
+own PID using getpid(). If fork fails it prints "Fork failed!". The order of the
+two messages can change between runs because the OS decides which process runs first.
+
+file1.c
+This file has a function called hello() that prints "Hello from file1!". It has
+no main(), so it can't run on its own. It just provides the function.
+
+file2.c
+This file has main(). It declares hello() at the top and then calls it, but the
+code of hello() is not here, it is in file1.c. The compiler is fine with this
+because of the declaration, and the linker connects the call to the real
+function when both files are linked together. If we only compile file2.c we get
+an "undefined reference to hello" error.
+
+simple_program.c
+A very small program that just prints "This is a simple program." I used it
+with the ldd command to see which shared libraries the program needs when it
+runs. For this program ldd shows libc.so.6 (the C library that has printf), the
+dynamic loader ld-linux, and linux-vdso.so.1.
+
+Makefile
+The Makefile compiles the C programs so I don't have to type each gcc command.
+  make        - compiles process_creation, output_program and simple_program
+  make clean  - deletes the compiled programs
+output_program is made from file1.c and file2.c together.
+
+The other lab exercises (2, 3 and 4) use terminal commands, not C code:
+  sleep 300 &         starts a process in the background
+  jobs                lists background processes
+  ps aux | grep sleep finds the PID of the sleep process
+  kill <PID>          stops the process
+  kill -STOP <PID>    pauses the process
+  kill -CONT <PID>    resumes the process
+
+---------------------------------------------
+What is the job of the Linker?
+---------------------------------------------
+The linker takes the object files made by the compiler (and any libraries) and
+joins them into one executable file. Its job is to connect the places where one
+file uses a function or variable to the place where it is actually defined, like
+the hello() call in file2.c and its definition in file1.c. It also gives
+everything its final address in memory. If it can't find something, it gives an
+"undefined reference" error.
+
+---------------------------------------------
+What is the job of the Loader?
+---------------------------------------------
+The loader is the part of the operating system that runs a program. When we
+start an executable, the loader reads it from the disk, puts its code and data
+into memory, loads the shared libraries it needs (the ones ldd shows), sets up
+the stack, and then starts the program from its first instruction. So the linker
+builds the executable and the loader puts it in memory and starts it.
